@@ -1,4 +1,4 @@
-import os
+import os, json, pathlib
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import httpx
@@ -6,6 +6,7 @@ import httpx
 app = FastAPI(title="Order Service", version="1.0.0")
 
 PRODUCT_SERVICE_URL = os.getenv("PRODUCT_SERVICE_URL", "http://localhost:8001")
+ORDERS_FILE = pathlib.Path(os.getenv("ORDERS_FILE", "orders.json"))
 
 orders = []
 
@@ -43,4 +44,14 @@ async def create_order(order: OrderRequest):
         "total": round(product["price"] * order.quantity, 2),
     }
     orders.append(new_order)
+    save_orders(orders)
     return new_order
+
+def load_orders(): 
+    if ORDERS_FILE.exists(): 
+        return json.loads(ORDERS_FILE.read_text()) 
+    return [] 
+ 
+def save_orders(orders): 
+    ORDERS_FILE.parent.mkdir(parents=True, exist_ok=True) 
+    ORDERS_FILE.write_text(json.dumps(orders, indent=2)) 
