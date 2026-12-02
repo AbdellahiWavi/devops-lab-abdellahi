@@ -45,6 +45,7 @@ async def create_order(order: OrderRequest):
     }
     orders.append(new_order)
     save_orders(orders)
+    load_orders()  # Reload orders from file to ensure persistence
     return new_order
 
 def load_orders(): 
