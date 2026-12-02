@@ -8,7 +8,17 @@ app = FastAPI(title="Order Service", version="1.0.0")
 PRODUCT_SERVICE_URL = os.getenv("PRODUCT_SERVICE_URL", "http://localhost:8001")
 ORDERS_FILE = pathlib.Path(os.getenv("ORDERS_FILE", "orders.json"))
 
-orders = []
+def load_orders(): 
+    if ORDERS_FILE.exists(): 
+        return json.loads(ORDERS_FILE.read_text()) 
+    return [] 
+ 
+def save_orders(orders): 
+    ORDERS_FILE.parent.mkdir(parents=True, exist_ok=True) 
+    ORDERS_FILE.write_text(json.dumps(orders, indent=2)) 
+
+
+orders = load_orders()
 
 
 class OrderRequest(BaseModel):
@@ -45,14 +55,4 @@ async def create_order(order: OrderRequest):
     }
     orders.append(new_order)
     save_orders(orders)
-    load_orders()  # Reload orders from file to ensure persistence
     return new_order
-
-def load_orders(): 
-    if ORDERS_FILE.exists(): 
-        return json.loads(ORDERS_FILE.read_text()) 
-    return [] 
- 
-def save_orders(orders): 
-    ORDERS_FILE.parent.mkdir(parents=True, exist_ok=True) 
-    ORDERS_FILE.write_text(json.dumps(orders, indent=2)) 
